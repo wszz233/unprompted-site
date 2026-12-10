@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unprompted — 把 AI 对话变成你的个人日记</title>
+  <meta name="description" content="100% 本地离线的 macOS 与 iOS 应用，将 ChatGPT、Gemini、Claude 的聊天导出记录过滤噪音，提炼为以你的独白为核心的个人生活归档。" />
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #f2efe9;
+      --text: #1c1b19;
+      --text-secondary: #5c5852;
+      --text-muted: #8a847c;
+      --border: rgba(28, 27, 25, 0.1);
+      --accent: #b85d38;
+      --accent-soft: rgba(184, 93, 56, 0.1);
+      --pill-bg: rgba(28, 27, 25, 0.05);
+      --shadow: 0 12px 32px rgba(28, 27, 25, 0.06);
+      --radius: 16px;
+      --font-serif: "New York", "Songti SC", "Noto Serif SC", Georgia, Cambria, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141413;
+        --bg-elevated: #1e1d1b;
+        --bg-subtle: #262421;
+        --text: #f3efe8;
+        --text-secondary: #b5afa6;
+        --text-muted: #7d776f;
+        --border: rgba(243, 239, 232, 0.1);
+        --accent: #d97c54;
+        --accent-soft: rgba(217, 124, 84, 0.14);
+        --pill-bg: rgba(243, 239, 232, 0.08);
+        --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background-color: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .lang-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .lang-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4.6vw, 3.35rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      max-width: 780px;
+      margin: 0 auto 20px;
+      font-weight: 600;
+    }
+
+    .hero p.lead {
+      font-size: clamp(1.02rem, 2vw, 1.2rem);
+      color: var(--text-secondary);
+      max-width: 640px;
+      margin: 0 auto 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 48px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.88;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: background-color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    /* Interactive Diary Preview Card */
+    .preview-card {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 32px;
+      text-align: left;
+      box-shadow: var(--shadow);
+    }
+
+    .preview-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preview-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .monologue {
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .ai-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      background: var(--pill-bg);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.2s, background-color 0.2s;
+    }
+
+    .ai-toggle:hover {
+      color: var(--text);
+    }
+
+    .ai-reply {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .ai-reply.open {
+      display: block;
+    }
+
+    /* Sections */
+    section {
+      padding: 56px 0;
+    }
+
+    .section-head {
+      max-width: 640px;
+      margin-bottom: 36px;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .section-head p {
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    .card h3 {
+      font-size: 1.12rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    /* Pricing / Philosophy */
+    .pricing-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .tier {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    .tier.highlight {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--bg-elevated) 38%);
+    }
+
+    .tier h3 {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .tier-sub {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    .tier ul {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+    }
+
+    .tier li::before {
+      content: "✓ ";
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0 56px;
+      margin-top: 32px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    @media (max-width: 640px) {
+      .nav-links a.hide-sm {
+        display: none;
+      }
+      .preview-card {
+        padding: 20px;
+      }
+      .hero {
+        padding: 48px 0 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">U</span>
+        <span>Unprompted</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features" class="hide-sm" data-i18n="nav_features">核心特性</a>
+        <a href="#pricing" class="hide-sm" data-i18n="nav_pricing">定价哲学</a>
+        <a href="privacy.html" data-i18n="nav_privacy">隐私政策</a>
+        <button id="langToggle" class="lang-btn" type="button">English</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge" data-i18n="hero_badge">macOS 15+ & iOS 原生应用 · 100% 本地离线</div>
+      <h1 data-i18n="hero_title">把零散的 AI 对话，还原成只属于你的个人日记</h1>
+      <p class="lead" data-i18n="hero_lead">
+        导入 ChatGPT、Gemini 与 Claude 的聊天导出记录。Unprompted 在本地自动过滤代码与翻译噪音，将 AI 回复安静折叠，让你的真实思考与独白成为阅读主角。
+      </p>
+      <div class="hero-actions">
+        <a href="#features" class="btn-primary" data-i18n="hero_cta_primary">探索核心功能</a>
+        <a href="privacy.html" class="btn-secondary" data-i18n="hero_cta_secondary">阅读隐私承诺</a>
+      </div>
+
+      <div class="preview-card">
+        <div class="preview-meta">
+          <span data-i18n="preview_date">2026 年 11 月 18 日 · 深夜独白</span>
+          <span>ChatGPT · Personal</span>
+        </div>
+        <div class="preview-title" data-i18n="preview_title">关于今年冬天想慢下来这件事</div>
+        <p class="monologue" data-i18n="preview_monologue">
+          “最近总觉得每天都在赶进度，写代码、回消息、做决定，却很少停下来问自己到底想留下什么。也许明年开始，我应该把周末真正还给自己，重新开始记下那些没有目的地的想法。”
+        </p>
+        <button id="aiToggle" class="ai-toggle" type="button" data-i18n="preview_ai_btn">▸ 展开 AI 回复（默认折叠）</button>
+        <div id="aiReply" class="ai-reply" data-i18n="preview_ai_text">
+          你不需要立刻改变所有节奏。可以从每周留出一个“无产出时段”开始，不设定目标，只做让你感到呼吸变慢的事情……
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="section-head">
+        <h2 data-i18n="features_heading">为「回看自己」而设计，而不是又一个聊天客户端</h2>
+        <p data-i18n="features_sub">一切解析、评分与索引都在你的 Apple 设备本地完成，不上传任何字节。</p>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <div class="card-tag" data-i18n="f1_tag">多源归档</div>
+          <h3 data-i18n="f1_title">支持 ChatGPT、Gemini 与 Claude</h3>
+          <p data-i18n="f1_desc">支持单文件、.zip 压缩包与导出文件夹导入，自动识别多账号并按内容哈希去重，避免重复记录。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-tag" data-i18n="f2_tag">阅读铁律</div>
+          <h3 data-i18n="f2_title">独白为主，AI 回复默认折叠</h3>
+          <p data-i18n="f2_desc">阅读器以你的文字构建主阅读流，AI 的长篇回答默认收起在轻量开关之后，还你纯粹的日记阅读体验。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-tag" data-i18n="f3_tag">本地智能引擎</div>
+          <h3 data-i18n="f3_title">中英独立评分与噪音过滤</h3>
+          <p data-i18n="f3_desc">基于 Apple NaturalLanguage 本地识别语言并过滤代码、翻译等工具型对话；支持自定义重要/忽略关键词权重。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-tag" data-i18n="f4_tag">零云端零追踪</div>
+          <h3 data-i18n="f4_title">SQLite + FTS5 与应用锁</h3>
+          <p data-i18n="f4_desc">数据全部存于本地 SQLite3 数据库与全文索引中，无任何网络请求与遥测；支持面容/触控 ID 应用锁保护隐私。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-tag" data-i18n="f5_tag">时间轴与年度回顾</div>
+          <h3 data-i18n="f5_title">发现被遗忘的高浓度时刻</h3>
+          <p data-i18n="f5_desc">按思考深度排序精选时间轴，并生成年度回顾海报与洞察，帮你重新发现这一年最真诚的自言自语。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-tag" data-i18n="f6_tag">数据主权</div>
+          <h3 data-i18n="f6_title">多格式自由导出</h3>
+          <p data-i18n="f6_desc">随时将你的个人归档导出为 Markdown、JSON、PDF 或 EPUB 电子书，你的文字永远属于你。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="section-head">
+        <h2 data-i18n="pricing_heading">没有订阅焦虑，买断制更安心</h2>
+        <p data-i18n="pricing_sub">核心导入、过滤与按时间线阅读永久免费；Pro 仅在你需要深度洞察与多格式导出时解锁。</p>
+      </div>
+
+      <div class="pricing-box">
+        <div class="tier">
+          <h3 data-i18n="tier_free_title">免费基础版</h3>
+          <p class="tier-sub" data-i18n="tier_free_sub">完整导入与纯净阅读体验</p>
+          <ul>
+            <li data-i18n="tier_free_1">无限导入 ChatGPT / Gemini / Claude 记录</li>
+            <li data-i18n="tier_free_2">完整时间线按时间顺序阅读</li>
+            <li data-i18n="tier_free_3">纯净阅读模式与单篇内搜索</li>
+            <li data-i18n="tier_free_4">纯独白文本复制与本地应用锁 (AppLock)</li>
+          </ul>
+        </div>
+
+        <div class="tier highlight">
+          <h3 data-i18n="tier_pro_title">Unprompted Pro（终身买断）</h3>
+          <p class="tier-sub" data-i18n="tier_pro_sub">一次购买，支持 macOS 与 iOS 家人共享</p>
+          <ul>
+            <li data-i18n="tier_pro_1">按思考浓度排序与完整精选时间轴</li>
+            <li data-i18n="tier_pro_2">自定义关键词加权引擎与重算报告</li>
+            <li data-i18n="tier_pro_3">年度回顾深度洞察与海报生成</li>
+            <li data-i18n="tier_pro_4">导出 Markdown、JSON、PDF 与 EPUB</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 Unprompted. <span data-i18n="footer_rights">保留所有权利。</span></div>
+      <div class="footer-links">
+        <a href="privacy.html" data-i18n="footer_privacy">隐私政策</a>
+        <a href="mailto:1956518184a@gmail.com">1956518184a@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const i18n = {
+        zh: {
+          doc_title: "Unprompted — 把 AI 对话变成你的个人日记",
+          nav_features: "核心特性",
+          nav_pricing: "定价哲学",
+          nav_privacy: "隐私政策",
+          hero_badge: "macOS 15+ & iOS 原生应用 · 100% 本地离线",
+          hero_title: "把零散的 AI 对话，还原成只属于你的个人日记",
+          hero_lead: "导入 ChatGPT、Gemini 与 Claude 的聊天导出记录。Unprompted 在本地自动过滤代码与翻译噪音，将 AI 回复安静折叠，让你的真实思考与独白成为阅读主角。",
+          hero_cta_primary: "探索核心功能",
+          hero_cta_secondary: "阅读隐私承诺",
+          preview_date: "2026 年 11 月 18 日 · 深夜独白",
+          preview_title: "关于今年冬天想慢下来这件事",
+          preview_monologue: "“最近总觉得每天都在赶进度，写代码、回消息、做决定，却很少停下来问自己到底想留下什么。也许明年开始，我应该把周末真正还给自己，重新开始记下那些没有目的地的想法。”",
+          preview_ai_btn_closed: "▸ 展开 AI 回复（默认折叠）",
+          preview_ai_btn_open: "▾ 收起 AI 回复",
+          preview_ai_text: "你不需要立刻改变所有节奏。可以从每周留出一个“无产出时段”开始，不设定目标，只做让你感到呼吸变慢的事情……",
+          features_heading: "为「回看自己」而设计，而不是又一个聊天客户端",
+          features_sub: "一切解析、评分与索引都在你的 Apple 设备本地完成，不上传任何字节。",
+          f1_tag: "多源归档",
+          f1_title: "支持 ChatGPT、Gemini 与 Claude",
+          f1_desc: "支持单文件、.zip 压缩包与导出文件夹导入，自动识别多账号并按内容哈希去重，避免重复记录。",
+          f2_tag: "阅读铁律",
+          f2_title: "独白为主，AI 回复默认折叠",
+          f2_desc: "阅读器以你的文字构建主阅读流，AI 的长篇回答默认收起在轻量开关之后，还你纯粹的日记阅读体验。",
+          f3_tag: "本地智能引擎",
+          f3_title: "中英独立评分与噪音过滤",
+          f3_desc: "基于 Apple NaturalLanguage 本地识别语言并过滤代码、翻译等工具型对话；支持自定义重要/忽略关键词权重。",
+          f4_tag: "零云端零追踪",
+          f4_title: "SQLite + FTS5 与应用锁",
+          f4_desc: "数据全部存于本地 SQLite3 数据库与全文索引中，无任何网络请求与遥测；支持面容/触控 ID 应用锁保护隐私。",
+          f5_tag: "时间轴与年度回顾",
+          f5_title: "发现被遗忘的高浓度时刻",
+          f5_desc: "按思考深度排序精选时间轴，并生成年度回顾海报与洞察，帮你重新发现这一年最真诚的自言自语。",
+          f6_tag: "数据主权",
+          f6_title: "多格式自由导出",
+          f6_desc: "随时将你的个人归档导出为 Markdown、JSON、PDF 或 EPUB 电子书，你的文字永远属于你。",
+          pricing_heading: "没有订阅焦虑，买断制更安心",
+          pricing_sub: "核心导入、过滤与按时间线阅读永久免费；Pro 仅在你需要深度洞察与多格式导出时解锁。",
+          tier_free_title: "免费基础版",
+          tier_free_sub: "完整导入与纯净阅读体验",
+          tier_free_1: "无限导入 ChatGPT / Gemini / Claude 记录",
+          tier_free_2: "完整时间线按时间顺序阅读",
+          tier_free_3: "纯净阅读模式与单篇内搜索",
+          tier_free_4: "纯独白文本复制与本地应用锁 (AppLock)",
+          tier_pro_title: "Unprompted Pro（终身买断）",
+          tier_pro_sub: "一次购买，支持 macOS 与 iOS 家人共享",
+          tier_pro_1: "按思考浓度排序与完整精选时间轴",
+          tier_pro_2: "自定义关键词加权引擎与重算报告",
+          tier_pro_3: "年度回顾深度洞察与海报生成",
+          tier_pro_4: "导出 Markdown、JSON、PDF 与 EPUB",
+          footer_rights: "保留所有权利。",
+          footer_privacy: "隐私政策",
+          toggle_label: "English"
+        },
+        en: {
+          doc_title: "Unprompted — Turn AI Chats into Your Personal Diary",
+          nav_features: "Features",
+          nav_pricing: "Pricing",
+          nav_privacy: "Privacy",
+          hero_badge: "Native macOS 15+ & iOS · 100% Offline",
+          hero_title: "Turn scattered AI chats into a clean personal life archive",
+          hero_lead: "Import exports from ChatGPT, Gemini, and Claude. Unprompted filters out coding and translation noise locally, collapses AI replies by default, and puts your own monologues front and center.",
+          hero_cta_primary: "Explore Features",
+          hero_cta_secondary: "Read Privacy Promise",
+          preview_date: "Nov 18, 2026 · Late Night Note",
+          preview_title: "On slowing down this winter",
+          preview_monologue: "\"Lately every day feels like rushing through tickets, messages, and decisions, rarely stopping to ask what I actually want to keep. Maybe next year I should reclaim my weekends and start writing down unhurried thoughts again.\"",
+          preview_ai_btn_closed: "▸ Show AI Reply (Collapsed by default)",
+          preview_ai_btn_open: "▾ Hide AI Reply",
+          preview_ai_text: "You don't have to overhaul your pace overnight. Start by reserving one 'zero-output hour' each week with no goal other than things that help you breathe slower...",
+          features_heading: "Built for reflection, not another chat client",
+          features_sub: "Parsing, scoring, and full-text indexing happen entirely on your Apple device. Zero bytes leave your machine.",
+          f1_tag: "Multi-Source Import",
+          f1_title: "ChatGPT, Gemini & Claude",
+          f1_desc: "Import single files, .zip archives, or export folders. Tracks multiple accounts and deduplicates records by content hash.",
+          f2_tag: "Diary-First UX",
+          f2_title: "Your monologues first, AI tucked away",
+          f2_desc: "Your own messages form the reading flow while AI replies stay collapsed behind a subtle toggle for distraction-free reading.",
+          f3_tag: "On-Device Engine",
+          f3_title: "Bilingual scoring & noise filtering",
+          f3_desc: "Uses Apple NaturalLanguage locally to filter code and utility prompts, with customizable important and ignored keyword weights.",
+          f4_tag: "Zero Cloud, Zero Tracking",
+          f4_title: "SQLite + FTS5 & AppLock",
+          f4_desc: "Everything lives in a local SQLite3 database with FTS5 search. No network calls or analytics, plus Face ID / Touch ID AppLock.",
+          f5_tag: "Curated & Annual Review",
+          f5_title: "Rediscover your deepest moments",
+          f5_desc: "Sort entries by depth score on the curated timeline and generate Annual Review insights and shareable posters.",
+          f6_tag: "Data Ownership",
+          f6_title: "Export anytime in open formats",
+          f6_desc: "Export your personal archive to Markdown, JSON, PDF, or EPUB whenever you like. Your words stay yours.",
+          pricing_heading: "No subscriptions. Own it for life.",
+          pricing_sub: "Importing, noise filtering, and chronological reading are free forever. Upgrade once when you want deeper insights and exports.",
+          tier_free_title: "Free Forever",
+          tier_free_sub: "Complete import & pure reading flow",
+          tier_free_1: "Unlimited ChatGPT, Gemini & Claude imports",
+          tier_free_2: "Full chronological archive reading",
+          tier_free_3: "Pure Reading Mode & in-entry search",
+          tier_free_4: "Monologue copy & local AppLock protection",
+          tier_pro_title: "Unprompted Pro (Lifetime)",
+          tier_pro_sub: "One-time purchase with Family Sharing on macOS & iOS",
+          tier_pro_1: "Depth sorting & full Curated Timeline",
+          tier_pro_2: "Custom keyword weights & rescore reports",
+          tier_pro_3: "Annual Review insights & poster export",
+          tier_pro_4: "Export to Markdown, JSON, PDF & EPUB",
+          footer_rights: "All rights reserved.",
+          footer_privacy: "Privacy Policy",
+          toggle_label: "简体中文"
+        }
+      };
+
+      const stored = localStorage.getItem("unprompted_lang");
+      const browserLang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+      let currentLang = stored === "zh" || stored === "en" ? stored : browserLang;
+      let aiOpen = false;
+
+      const aiToggle = document.getElementById("aiToggle");
+      const aiReply = document.getElementById("aiReply");
+      const langToggle = document.getElementById("langToggle");
+
+      function renderLang(lang) {
+        const dict = i18n[lang];
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+        document.title = dict.doc_title;
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) {
+            el.textContent = dict[key];
+          }
+        });
+
+        aiToggle.textContent = aiOpen ? dict.preview_ai_btn_open : dict.preview_ai_btn_closed;
+        langToggle.textContent = dict.toggle_label;
+      }
+
+      aiToggle.addEventListener("click", () => {
+        aiOpen = !aiOpen;
+        aiReply.classList.toggle("open", aiOpen);
+        aiToggle.textContent = aiOpen
+          ? i18n[currentLang].preview_ai_btn_open
+          : i18n[currentLang].preview_ai_btn_closed;
+      });
+
+      langToggle.addEventListener("click", () => {
+        currentLang = currentLang === "zh" ? "en" : "zh";
+        localStorage.setItem("unprompted_lang", currentLang);
+        renderLang(currentLang);
+      });
+
+      renderLang(currentLang);
+    })();
+  </script>
+</body>
+</html>

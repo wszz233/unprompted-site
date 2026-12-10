@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>隐私政策 — Unprompted</title>
+  <meta name="description" content="Unprompted 隐私政策：100% 本地离线运行，不收集、不上传、不追踪任何个人数据或聊天记录。" />
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #f2efe9;
+      --text: #1c1b19;
+      --text-secondary: #5c5852;
+      --text-muted: #8a847c;
+      --border: rgba(28, 27, 25, 0.1);
+      --accent: #b85d38;
+      --accent-soft: rgba(184, 93, 56, 0.1);
+      --radius: 16px;
+      --font-serif: "New York", "Songti SC", "Noto Serif SC", Georgia, Cambria, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141413;
+        --bg-elevated: #1e1d1b;
+        --bg-subtle: #262421;
+        --text: #f3efe8;
+        --text-secondary: #b5afa6;
+        --text-muted: #7d776f;
+        --border: rgba(243, 239, 232, 0.1);
+        --accent: #d97c54;
+        --accent-soft: rgba(217, 124, 84, 0.14);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background-color: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.9rem;
+    }
+
+    .nav-actions a {
+      color: var(--text-secondary);
+    }
+
+    .lang-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .lang-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    main {
+      padding: 52px 0 72px;
+    }
+
+    .doc-header {
+      margin-bottom: 32px;
+    }
+
+    .doc-header h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 4vw, 2.5rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .updated {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .summary-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 36px;
+    }
+
+    .summary-box strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    .summary-box p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    article section {
+      margin-bottom: 30px;
+    }
+
+    article h2 {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    article p, article li {
+      color: var(--text-secondary);
+      font-size: 0.97rem;
+    }
+
+    article ul {
+      padding-left: 20px;
+      margin-top: 8px;
+      display: grid;
+      gap: 6px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">U</span>
+        <span>Unprompted</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" data-i18n="nav_home">返回首页</a>
+        <button id="langToggle" class="lang-btn" type="button">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="doc-header">
+      <h1 data-i18n="title">隐私政策</h1>
+      <div class="updated" data-i18n="updated">生效日期：2026 年 12 月 10 日</div>
+    </div>
+
+    <div class="summary-box">
+      <strong data-i18n="summary_title">简明承诺：100% 本地离线，零数据收集</strong>
+      <p data-i18n="summary_body">
+        Unprompted 是一款完全在您的设备本地运行的应用程序。我们没有服务器，不收集、不存储、不出售也不向任何第三方传输您的聊天导出记录、个人笔记、使用统计或设备信息。
+      </p>
+    </div>
+
+    <article>
+      <section>
+        <h2 data-i18n="s1_title">1. 我们收集哪些信息</h2>
+        <p data-i18n="s1_body">
+          我们不收集任何个人信息或使用数据。Unprompted 不包含任何第三方分析 SDK、广告追踪器或远程崩溃遥测工具，也不会在后台向开发者或第三方发起网络请求。
+        </p>
+      </section>
+
+      <section>
+        <h2 data-i18n="s2_title">2. 聊天导出文件的本地处理</h2>
+        <p data-i18n="s2_body">当您导入来自 ChatGPT、Gemini 或 Claude 的导出文件（包括单个文件、.zip 压缩包或文件夹）时：</p>
+        <ul>
+          <li data-i18n="s2_li1">所有解析、清洗、噪音过滤、语言识别（基于 Apple NaturalLanguage）及深度评分均在您的 macOS 或 iOS 设备本地完成。</li>
+          <li data-i18n="s2_li2">处理后的日记归档与全文检索索引存储在您设备本地的 SQLite3 数据库中，由您完全掌控。</li>
+          <li data-i18n="s2_li3">您可以随时在应用内按来源平台、账号或单次导入记录删除数据，或直接卸载应用以彻底清除本地数据库。</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 data-i18n="s3_title">3. 应用锁与生物识别安全</h2>
+        <p data-i18n="s3_body">
+          如果您启用了本地应用锁（AppLock），身份验证完全通过 Apple 系统的 LocalAuthentication 框架（面容 ID、触控 ID 或设备密码）执行。Unprompted 无法读取、存储或访问您的生物识别特征数据或设备密码。
+        </p>
+      </section>
+
+      <section>
+        <h2 data-i18n="s4_title">4. 应用内购买（Unprompted Pro）</h2>
+        <p data-i18n="s4_body">
+          Unprompted Pro 终身买断购买及家人共享验证完全通过 Apple App Store（StoreKit 2）在系统层面处理。我们不会收集、处理或保存您的银行卡号、账单地址或 Apple ID 账户信息。
+        </p>
+      </section>
+
+      <section>
+        <h2 data-i18n="s5_title">5. 文件导出与分享</h2>
+        <p data-i18n="s5_body">
+          当您主动使用导出功能将内容保存为 Markdown、JSON、PDF、EPUB 或年度回顾海报时，生成的文件仅保存在您指定的位置或通过您主动选择的系统分享渠道发送，应用本身不会自动上传或备份这些文件。
+        </p>
+      </section>
+
+      <section>
+        <h2 data-i18n="s6_title">6. 儿童隐私</h2>
+        <p data-i18n="s6_body">
+          鉴于 Unprompted 不收集任何用户数据，我们亦不会有意或无意地收集 13 周岁以下（或适用司法管辖区规定年龄以下）儿童的任何个人信息。
+        </p>
+      </section>
+
+      <section>
+        <h2 data-i18n="s7_title">7. 政策更新与联系我们</h2>
+        <p data-i18n="s7_body">
+          如本隐私政策未来有任何更新，我们将在本页面公布最新版本并更新生效日期。如果您对本隐私政策或数据安全有任何疑问，欢迎通过以下邮箱联系开发者：
+        </p>
+        <p style="margin-top: 8px;">
+          <a href="mailto:1956518184a@gmail.com">1956518184a@gmail.com</a>
+        </p>
+      </section>
+    </article>
+
+    <footer>
+      <span>© 2026 Unprompted</span>
+      <a href="mailto:1956518184a@gmail.com">1956518184a@gmail.com</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const i18n = {
+        zh: {
+          doc_title: "隐私政策 — Unprompted",
+          nav_home: "返回首页",
+          title: "隐私政策",
+          updated: "生效日期：2026 年 12 月 10 日",
+          summary_title: "简明承诺：100% 本地离线，零数据收集",
+          summary_body: "Unprompted 是一款完全在您的设备本地运行的应用程序。我们没有服务器，不收集、不存储、不出售也不向任何第三方传输您的聊天导出记录、个人笔记、使用统计或设备信息。",
+          s1_title: "1. 我们收集哪些信息",
+          s1_body: "我们不收集任何个人信息或使用数据。Unprompted 不包含任何第三方分析 SDK、广告追踪器或远程崩溃遥测工具，也不会在后台向开发者或第三方发起网络请求。",
+          s2_title: "2. 聊天导出文件的本地处理",
+          s2_body: "当您导入来自 ChatGPT、Gemini 或 Claude 的导出文件（包括单个文件、.zip 压缩包或文件夹）时：",
+          s2_li1: "所有解析、清洗、噪音过滤、语言识别（基于 Apple NaturalLanguage）及深度评分均在您的 macOS 或 iOS 设备本地完成。",
+          s2_li2: "处理后的日记归档与全文检索索引存储在您设备本地的 SQLite3 数据库中，由您完全掌控。",
+          s2_li3: "您可以随时在应用内按来源平台、账号或单次导入记录删除数据，或直接卸载应用以彻底清除本地数据库。",
+          s3_title: "3. 应用锁与生物识别安全",
+          s3_body: "如果您启用了本地应用锁（AppLock），身份验证完全通过 Apple 系统的 LocalAuthentication 框架（面容 ID、触控 ID 或设备密码）执行。Unprompted 无法读取、存储或访问您的生物识别特征数据或设备密码。",
+          s4_title: "4. 应用内购买（Unprompted Pro）",
+          s4_body: "Unprompted Pro 终身买断购买及家人共享验证完全通过 Apple App Store（StoreKit 2）在系统层面处理。我们不会收集、处理或保存您的银行卡号、账单地址或 Apple ID 账户信息。",
+          s5_title: "5. 文件导出与分享",
+          s5_body: "当您主动使用导出功能将内容保存为 Markdown、JSON、PDF、EPUB 或年度回顾海报时，生成的文件仅保存在您指定的位置或通过您主动选择的系统分享渠道发送，应用本身不会自动上传或备份这些文件。",
+          s6_title: "6. 儿童隐私",
+          s6_body: "鉴于 Unprompted 不收集任何用户数据，我们亦不会有意或无意地收集 13 周岁以下（或适用司法管辖区规定年龄以下）儿童的任何个人信息。",
+          s7_title: "7. 政策更新与联系我们",
+          s7_body: "如本隐私政策未来有任何更新，我们将在本页面公布最新版本并更新生效日期。如果您对本隐私政策或数据安全有任何疑问，欢迎通过以下邮箱联系开发者：",
+          toggle_label: "English"
+        },
+        en: {
+          doc_title: "Privacy Policy — Unprompted",
+          nav_home: "Home",
+          title: "Privacy Policy",
+          updated: "Effective Date: December 10, 2026",
+          summary_title: "In Short: 100% Offline, Zero Data Collection",
+          summary_body: "Unprompted runs entirely on your device. We operate no servers and never collect, store, sell, or transmit your chat exports, personal notes, usage analytics, or device identifiers to any third party.",
+          s1_title: "1. Information We Collect",
+          s1_body: "We collect no personal information or usage data. Unprompted contains no third-party analytics SDKs, ad trackers, or remote crash telemetry, and makes no network requests to the developer or third parties.",
+          s2_title: "2. On-Device Processing of Chat Exports",
+          s2_body: "When you import exports from ChatGPT, Gemini, or Claude (single files, .zip archives, or folders):",
+          s2_li1: "All parsing, sanitization, noise filtering, language detection (via Apple NaturalLanguage), and depth scoring happen locally on your macOS or iOS device.",
+          s2_li2: "Your processed archive and full-text search index are stored in a local SQLite3 database under your sole control.",
+          s2_li3: "You can delete data at any time inside the app by source platform, account, or import batch, or uninstall the app to remove the local database.",
+          s3_title: "3. AppLock & Biometric Security",
+          s3_body: "If you enable local AppLock, authentication is handled strictly by Apple's LocalAuthentication framework (Face ID, Touch ID, or device passcode). Unprompted never reads, stores, or accesses your biometric data or passcode.",
+          s4_title: "4. In-App Purchases (Unprompted Pro)",
+          s4_body: "Unprompted Pro lifetime purchases and Family Sharing verification are processed exclusively by Apple App Store (StoreKit 2). We never receive or store your payment card details, billing address, or Apple ID credentials.",
+          s5_title: "5. Exporting & Sharing",
+          s5_body: "When you export entries to Markdown, JSON, PDF, EPUB, or Annual Review posters, files are written only to the location or system share destination you explicitly choose. Nothing is uploaded or backed up automatically.",
+          s6_title: "6. Children's Privacy",
+          s6_body: "Because Unprompted collects no user data whatsoever, we do not knowingly or unknowingly collect personal information from children under 13 (or the applicable age in your jurisdiction).",
+          s7_title: "7. Changes & Contact",
+          s7_body: "If this policy is updated in the future, the revised version and effective date will be posted on this page. If you have any questions about this Privacy Policy, please contact the developer at:",
+          toggle_label: "简体中文"
+        }
+      };
+
+      const stored = localStorage.getItem("unprompted_lang");
+      const browserLang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+      let currentLang = stored === "zh" || stored === "en" ? stored : browserLang;
+      const langToggle = document.getElementById("langToggle");
+
+      function renderLang(lang) {
+        const dict = i18n[lang];
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+        document.title = dict.doc_title;
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) {
+            el.textContent = dict[key];
+          }
+        });
+
+        langToggle.textContent = dict.toggle_label;
+      }
+
+      langToggle.addEventListener("click", () => {
+        currentLang = currentLang === "zh" ? "en" : "zh";
+        localStorage.setItem("unprompted_lang", currentLang);
+        renderLang(currentLang);
+      });
+
+      renderLang(currentLang);
+    })();
+  </script>
+</body>
+</html>
